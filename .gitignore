@@ -1,9 +1,2 @@
-venv/
-__pycache__/
-*.py[cod]
-.pytest_cache/
-
-reports/*.html
-!reports/selenium-report.html
-
-screenshots/*.tmp
+node_modules/
+npm-debug.log*

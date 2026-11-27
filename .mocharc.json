@@ -1,0 +1,6 @@
+{
+  "require": ["./tests/hooks.js"],
+  "reporter": "mochawesome",
+  "timeout": 90000,
+  "retries": 0
+}

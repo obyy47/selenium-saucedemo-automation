@@ -1,179 +1,113 @@
-# Selenium Test Automation: SauceDemo
+# Selenium SauceDemo Automation
 
-![Selenium CI](https://github.com/obyy47/selenium-saucedemo-automation/actions/workflows/selenium-ci.yml/badge.svg)
-![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
-![Selenium](https://img.shields.io/badge/Selenium-4.27.1-43B02A?logo=selenium&logoColor=white)
-![pytest](https://img.shields.io/badge/pytest-8.3.4-0A9EDC?logo=pytest&logoColor=white)
+Portofolio UI Automation Testing pada [SauceDemo](https://www.saucedemo.com/) menggunakan Selenium WebDriver dan JavaScript. Skenario mengacu pada enam Test Run dari [Manual QA SauceDemo](https://github.com/obyy47/manual-qa-portfolio), dengan Test Case Design sebagai dasar assertions.
 
-UI test automation for [SauceDemo](https://www.saucedemo.com) built with **Selenium WebDriver**, **Python**, and **pytest**, using the Page Object pattern. Each test comes from a manual test case I wrote and ran earlier (see [manual-qa-portfolio](https://github.com/obyy47/manual-qa-portfolio)), and its name carries the Qase test case ID. Every test runs in both Chrome and Firefox, and the results are written to a self-contained HTML report.
+Project mencakup 41 automated tests unik, Page Object Model (POM), Data-Driven Testing, eksekusi Chrome dan Firefox, serta Mochawesome Reporting dengan Screenshot on Failure.
 
----
+## Tech Stack
 
-## Key features
+| Tool | Fungsi |
+| --- | --- |
+| JavaScript (CommonJS), Node.js | Bahasa dan runtime |
+| Selenium WebDriver 4.54.0, Selenium Manager | Browser automation dan driver management |
+| Mocha 12.0.3, Node.js Assert | Test runner dan assertions |
+| Mochawesome 8.1.1 | Report HTML/JSON |
 
-- **Page Object pattern:** one class per page, with locators and actions kept out of the tests.
-- **Explicit waits only:** `BasePage` wraps `WebDriverWait`, so tests wait for an element to be visible or clickable and do not use fixed sleeps.
-- **Cross-browser:** the `--browser` option runs the suite on Chrome, Firefox, or both (`--browser=all`).
-- **Headless mode:** the `--headless` option runs the browsers without a window, which is what CI uses.
-- **Clean state for every test:** a pytest fixture opens a fresh browser per test and closes it afterwards.
-- **Parallel runs:** `pytest-xdist` lets the 18 test runs execute on several workers (`-n auto`).
-- **Reporting:** `pytest-html` generates a self-contained report at `reports/selenium-report.html`.
-- **CI:** a GitHub Actions workflow runs the suite on Chrome and Firefox and uploads the report.
+## Testing Scope
 
----
+| Manual Test Run | Suite | Automated Tests |
+| --- | --- | ---: |
+| 12 · Smoke Testing | `smoke` | 4 |
+| 06 · End-to-End | `end-to-end` | 1 |
+| 02 · Product List & Sorting | `product-list` | 20 |
+| 04 · Positive Checkout | `checkout-positive` | 5 |
+| 10 · Negative Checkout | `checkout-negative` | 10 |
+| 13 · Access Control & Session | `access-control` | 4 |
+| **Full Regression (unik)** | `full` | **41** |
 
-## Automated scenarios (9 tests, 18 runs)
+Enam Test Run historis memuat 27 Manual Test Case ID unik: 21 Full Coverage dan 6 Partial Coverage pada tingkat ID. Product List menguji empat opsi sorting pada lima akun demo. SWA-17, SWA-27, dan SWA-43 digunakan lintas suite tanpa duplikasi implementasi; SWA-35 dan SWA-48 berbagi satu automated test.
 
-Each test runs once per browser, so 9 tests give 18 test runs.
+Detail skenario, akun, coverage, dan asumsi: [Test Coverage Mapping](docs/test-coverage.md).
 
-| Test file | Test | Qase test case | What it verifies |
-|---|---|---|---|
-| `test_login.py` | Log in with `standard_user` | SWA-1 | The URL contains `inventory.html` |
-| `test_login.py` | `locked_out_user` is rejected | SWA-2 | Error message says the user has been locked out |
-| `test_login.py` | Valid username with incorrect password | SWA-28 | Error message says username and password do not match |
-| `test_login.py` | Empty username and empty password | SWA-33 | Error message says the username is required |
-| `test_cart.py` | Add 3 items, remove 2, and continue shopping | SWA-12 | Badge shows 3, the cart lists 3 items, the badge shows 1 after removing 2, and the remaining item still shows a Remove button |
-| `test_checkout.py` | All information fields empty | SWA-41 | Error message says First Name is required |
-| `test_checkout.py` | Empty First Name | SWA-38 | Error message says First Name is required |
-| `test_checkout.py` | Complete checkout with valid information | SWA-17 | The overview page opens, the order completes with "Thank you for your order!", and Back Home resets the cart badge |
-| `test_end_to_end.py` | Full user journey with `standard_user` | SWA-27 | Login, 2 items in the cart, the overview total is $43.18, the order completes, the cart is empty, and logout returns to the login page |
+## Project Structure & Design
 
-### Not automated, and why
+| Path | Isi |
+| --- | --- |
+| `pages/` | Page objects, locators, dan aksi UI |
+| `tests/` | Test cases, checkout flow, assertions, dan Mocha hooks |
+| `data/` | Akun demo, produk, dan test data |
+| `utils/` | Browser configuration, driver, dan suite mapping |
+| `scripts/` | Runner untuk memilih browser, mode, dan suite |
+| `docs/` | Test coverage mapping |
+| `reports/` · `screenshots/` | Report HTML/JSON dan evidence kegagalan |
 
-- **`problem_user`, `error_user`, and `visual_user` cases:** these accounts have intentional bugs, which I covered in manual testing and reported in Jira.
-- **Visual layout and delay checks:** better verified manually.
-- **Empty-cart and whitespace-only checkout:** known issues found in manual testing, so an automated test would fail by design.
+Setiap test membuka sesi browser baru. Explicit waits dan pencarian ulang elemen membantu menangani stale reference. Test suites menggunakan mapping ID di `utils/suites.js` agar test yang sama dapat digunakan kembali tanpa menduplikasi source code.
 
----
+## Setup & Execution
 
-## Results
+Buka folder yang berisi `package.json` di VS Code. Gunakan Command Prompt pada Windows. Siapkan Chrome, Firefox, dan koneksi internet. Versi Node.js sesuai `engines`: 22.23.4+ pada major 22, 24.22.1+ pada major 24, atau 26.12.1+.
 
-All 18 test runs passed (9 tests on Chrome and Firefox), with 0 failures. Run on Windows 11 with Python 3.14.3, pytest 8.3.4, and 8 parallel workers: **18 passed in 80.53 s**.
-
-| Terminal run | HTML report |
-|---|---|
-| ![pytest terminal run](screenshots/pytest-terminal-run.png) | ![HTML report](screenshots/selenium-html-report.png) |
-
-The latest report is committed at [`reports/selenium-report.html`](reports/selenium-report.html). Download it and open it in a browser.
-
----
-
-## Getting started
-
-### Prerequisites
-
-- Python 3.12 or newer (I ran it locally on 3.14, and CI is set up for 3.12)
-- Google Chrome and/or Mozilla Firefox installed
-
-Selenium Manager (included in Selenium 4) finds the matching browser drivers, so no manual driver download is needed.
-
-### Installation
-
-```bash
-git clone https://github.com/obyy47/selenium-saucedemo-automation.git
-cd selenium-saucedemo-automation
-
-python -m venv venv
-venv\Scripts\activate          # Windows
-# source venv/bin/activate     # macOS / Linux
-
-pip install -r requirements.txt
+```bat
+npm ci
+npm audit
 ```
 
-### Run the tests
+Jalankan suite satu per satu. Berikut konfigurasi yang digunakan untuk hasil execution pada bagian berikut:
 
-```bash
-# Chrome only (default)
-pytest
-
-# Firefox only
-pytest --browser=firefox
-
-# Chrome and Firefox
-pytest --browser=all
-
-# Headless
-pytest --browser=all --headless
-
-# In parallel on all available CPU cores
-pytest --browser=all -n auto
-
-# One test file, or one test
-pytest tests/test_login.py
-pytest -k swa_17
+```bat
+npm run test:suite -- firefox smoke
+npm run test:suite -- firefox end-to-end
+npm run test:suite -- firefox product-list
+npm run test:suite -- chrome checkout-positive --headless
+npm run test:suite -- chrome checkout-negative --headless
+npm run test:suite -- chrome access-control --headless
 ```
 
-`pytest.ini` already adds `-v` and writes the HTML report to `reports/selenium-report.html` on every run.
+Runner juga menyediakan Full Regression melalui `npm run test:chrome`, `npm run test:firefox`, `npm run test:chrome:headless`, dan `npm run test:firefox:headless`. Tambahkan `--dry-run` pada command suite untuk melihat test yang dipilih tanpa membuka browser.
 
-### Command line options
+## Test Execution Results
 
-| Option | Values | Default | Description |
-|---|---|---|---|
-| `--browser` | `chrome`, `firefox`, `all` | `chrome` | Browser(s) to run the tests on |
-| `--headless` | flag | off | Run the browser without a window |
+Execution lokal di Windows pada **26 November 2026**, menggunakan Firefox 161.0 (headed) dan Chrome 158.0.8127.38 (headless).
 
----
+| Test Suite | Browser / Mode | Total | Passed | Failed | Report HTML |
+| --- | --- | ---: | ---: | ---: | --- |
+| Smoke Testing | Firefox / Headed | 4 | 4 | 0 | [Report](reports/firefox-headed/smoke/2026-11-26T10-54-47-113Z-16712/selenium-report.html) |
+| End-to-End | Firefox / Headed | 1 | 1 | 0 | [Report](reports/firefox-headed/end-to-end/2026-11-26T10-55-29-787Z-20356/selenium-report.html) |
+| Product List & Sorting | Firefox / Headed | 20 | 12 | 8 | [Report](reports/firefox-headed/product-list/2026-11-26T10-56-32-955Z-8460/selenium-report.html) |
+| Positive Checkout | Chrome / Headless | 5 | 3 | 2 | [Report](reports/chrome-headless/checkout-positive/2026-11-26T11-02-02-094Z-17868/selenium-report.html) |
+| Negative Checkout | Chrome / Headless | 10 | 5 | 5 | [Report](reports/chrome-headless/checkout-negative/2026-11-26T11-03-11-259Z-2760/selenium-report.html) |
+| Access Control & Session | Chrome / Headless | 4 | 4 | 0 | [Report](reports/chrome-headless/access-control/2026-11-26T11-04-06-749Z-19184/selenium-report.html) |
+| **Total** | | **44** | **29** | **15** | |
 
-## Continuous integration
+Pass rate berdasarkan test yang benar-benar dijalankan: **65,91%**. Total 44 executions mencakup 41 automated tests unik karena tiga test digunakan lintas suite. Seluruh 15 kegagalan tercatat sebagai assertion failure, tanpa Automation Execution Failure yang tercatat pada enam report ini.
 
-[`.github/workflows/selenium-ci.yml`](.github/workflows/selenium-ci.yml) runs on every push and pull request to `main`:
+### Failure Summary
 
-1. Check out the repository
-2. Set up Python 3.12 with the pip cache
-3. Install the dependencies from `requirements.txt`
-4. Run `pytest --browser=all --headless`
-5. Upload `reports/selenium-report.html` as the `selenium-html-report` artifact (kept for 14 days, uploaded even when tests fail)
+| Test Case | Observasi | Failed |
+| --- | --- | ---: |
+| SWA-8 | Sorting `problem_user` tidak berubah sesuai opsi | 3 |
+| SWA-10 | Sorting `error_user` menampilkan dialog error | 3 |
+| SWA-11 | Urutan harga `visual_user` tidak sesuai | 2 |
+| SWA-18 | Data checkout `problem_user` tidak sesuai dan Continue gagal | 1 |
+| SWA-20 | Finish pada `error_user` tidak membuka halaman konfirmasi | 1 |
+| SWA-44, 45, 47 | Input whitespace diterima | 3 |
+| SWA-46 | Assertion judul halaman gagal sebelum validasi Postal Code | 1 |
+| SWA-42 / 37 | Checkout dengan Cart kosong dapat dilanjutkan ke halaman informasi | 1 |
+| **Total** | | **15** |
 
----
+## Reporting & Evidence
 
-## How the framework is organized
+Mochawesome menghasilkan report HTML dan JSON dengan Expected Result, Actual Result, status, browser, serta durasi. Screenshot on Failure dibuat melalui Mocha hooks dan Selenium WebDriver.
 
-```text
-selenium-saucedemo-automation/
-├── .github/
-│   └── workflows/
-│       └── selenium-ci.yml        # GitHub Actions workflow
-├── pages/                         # Page Objects
-│   ├── base_page.py               # Explicit waits and shared actions (click, type, read text)
-│   ├── login_page.py
-│   ├── inventory_page.py
-│   ├── cart_page.py
-│   └── checkout_page.py
-├── tests/
-│   ├── conftest.py                # --browser and --headless options, driver fixture
-│   ├── test_login.py
-│   ├── test_cart.py
-│   ├── test_checkout.py
-│   └── test_end_to_end.py
-├── reports/
-│   └── selenium-report.html       # Latest HTML report
-├── screenshots/                   # Terminal run and HTML report captures
-├── pytest.ini                     # pytest settings and report options
-├── requirements.txt
-├── .gitignore
-└── README.md
-```
+- Report: `reports/<browser>-<mode>/<suite>/<run-id>/`
+- Screenshot: `screenshots/<browser>-<mode>/<suite>/<run-id>/`
 
-**How it fits together**
+Enam report di atas memiliki 15 referensi screenshot kegagalan yang tersedia. Run ID membedakan setiap execution sehingga hasil lama tidak tertimpa. Untuk melihat report secara lokal, buka file HTML dengan browser dan pertahankan struktur folder agar tautan screenshot berfungsi.
 
-- `BasePage` holds the shared actions and the explicit waits. Page classes extend it and only define their locators and page-specific actions.
-- Tests contain the steps and the assertions. They never use locators directly.
-- `conftest.py` turns the `--browser` option into a parameter (`[chrome]` and `[firefox]` in the test names) and creates the driver fixture. For Chrome it turns off the password manager and the password leak popup, which would otherwise cover the page during tests.
+## Notes & Limitations
 
----
-
-## Notes and limitations
-
-- **Public demo site.** SauceDemo is a practice site, and its markup can change, which would require updating the locators in the page objects.
-- **Test data is hardcoded** in the tests (public demo accounts and sample customer data).
-- **A new browser for every test.** This keeps the tests independent, but it makes each test slower than sharing one browser.
-- **No screenshot on failure and no retries** in the current setup.
-- **`pytest-xdist` is used locally** for parallel runs. The CI workflow runs the tests sequentially.
-
-## Next improvements
-
-- Capture a screenshot when a test fails and attach it to the HTML report
-- Move the test data and the base URL into a config file or environment variables
-- Add pytest markers (for example `smoke` and `regression`) to run subsets of the suite
-- Add Selenium versions of the Security scenarios (access without login)
-- Compare with the [WebdriverIO version](https://github.com/obyy47/wdio-saucedemo-automation) of the same scenarios
+- Hasil terbaru menggunakan pembagian suite pada dua browser dan dua mode; bukan validasi setiap suite pada seluruh kombinasi browser dan mode.
+- Failed menunjukkan ketidaksesuaian terhadap assertion, bukan otomatis bug yang terkonfirmasi. SWA-46 berhenti pada assertion judul halaman; kemungkinan synchronization perlu dibedakan dari defect Postal Code. Timeout pernah muncul pada execution sebelumnya, sehingga stabilitas penuh belum terbukti.
+- Whitespace dan Cart kosong diuji berdasarkan asumsi business rules pada test design. Keduanya memerlukan konfirmasi requirement sebelum diklasifikasikan sebagai defect.
+- Unduhan dan isi PDF serta pemeriksaan visual berbasis baseline belum diotomasi. Access Control terbatas pada akses halaman dan sesi melalui UI. `performance_glitch_user` digunakan untuk functional testing, bukan performance testing.
+- Hasil `npm audit` lokal terbaru belum disertakan dalam evidence ini. Jalankan audit sesuai kebutuhan saat instalasi dependencies.
